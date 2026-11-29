@@ -28,6 +28,7 @@ class InicioViewModel(
     val estado: StateFlow<InicioUIState> = _estado
 
     val usuarioId: StateFlow<Long?> = sesion.usuarioId
+    val esAdmin: StateFlow<Boolean> = sesion.esAdmin
 
     init {
         viewModelScope.launch {

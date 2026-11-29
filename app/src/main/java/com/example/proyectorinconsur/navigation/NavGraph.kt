@@ -19,6 +19,7 @@ import com.example.proyectorinconsur.ui.screens.DetalleAccesoScreen
 import com.example.proyectorinconsur.ui.screens.HistorialScreen
 import com.example.proyectorinconsur.ui.screens.InicioScreen
 import com.example.proyectorinconsur.ui.screens.LoginScreen
+import com.example.proyectorinconsur.ui.screens.OperadoresScreen
 import com.example.proyectorinconsur.ui.screens.RegistrarPersonaScreen
 import com.example.proyectorinconsur.viewmodel.AccesosViewModel
 import com.example.proyectorinconsur.viewmodel.CrearUsuarioViewModel
@@ -27,6 +28,7 @@ import com.example.proyectorinconsur.viewmodel.HistorialViewModel
 import com.example.proyectorinconsur.viewmodel.InicioViewModel
 import com.example.proyectorinconsur.viewmodel.LoginViewModel
 import com.example.proyectorinconsur.viewmodel.MainViewModel
+import com.example.proyectorinconsur.viewmodel.OperadoresViewModel
 import com.example.proyectorinconsur.viewmodel.RegistrarPersonaViewModel
 import com.example.proyectorinconsur.viewmodel.VmFactory
 
@@ -87,6 +89,7 @@ fun AppNavGraph(
             InicioScreen(
                 viewModel = vm,
                 onIrARegistrar = { mainViewModel.navigateTo(Screen.RegistrarPersona) },
+                onIrAOperadores = { mainViewModel.navigateTo(Screen.Operadores) },
                 onSeleccionarPestana = irAPestana,
                 onSesionCerrada = {
                     mainViewModel.navigateTo(Screen.Login, popUpTo = Screen.Inicio, inclusive = true)
@@ -145,9 +148,20 @@ fun AppNavGraph(
 
         composable(Screen.Historial.route) {
             val vm: HistorialViewModel = viewModel(
-                factory = VmFactory { HistorialViewModel(container.filtroHistorial, container.registroRepository) }
+                factory = VmFactory {
+                    HistorialViewModel(container.filtroHistorial, container.registroRepository, container.sesion)
+                }
             )
             HistorialScreen(viewModel = vm, onSeleccionarPestana = irAPestana)
         }
+
+        composable(Screen.Operadores.route) {
+            val vm: OperadoresViewModel = viewModel(
+                factory = VmFactory { OperadoresViewModel(container.usuarioRepository, container.sesion) }
+            )
+            OperadoresScreen(viewModel = vm, onVolver = { mainViewModel.navigateBack() })
+        }
     }
 }
+
+

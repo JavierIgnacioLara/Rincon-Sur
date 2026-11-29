@@ -30,7 +30,6 @@ import com.example.proyectorinconsur.viewmodel.InicioViewModel
 import com.example.proyectorinconsur.ui.components.MiniaturaFoto
 import com.example.proyectorinconsur.navigation.Screen
 import com.example.proyectorinconsur.utils.abrirAjustesDeLaApp
-import com.example.proyectorinconsur.utils.crearUriFoto
 import com.example.proyectorinconsur.utils.formatFechaLarga
 import com.example.proyectorinconsur.utils.formatHora
 import com.example.proyectorinconsur.ui.components.rememberAhora
@@ -48,11 +47,13 @@ import com.example.proyectorinconsur.ui.components.CamaraCaptura
 fun InicioScreen(
     viewModel: InicioViewModel,
     onIrARegistrar: () -> Unit,
+    onIrAOperadores: () -> Unit,
     onSeleccionarPestana: (Screen) -> Unit,
     onSesionCerrada: () -> Unit
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val usuarioId by viewModel.usuarioId.collectAsStateWithLifecycle()
+    val esAdmin by viewModel.esAdmin.collectAsStateWithLifecycle()
     val ahora by rememberAhora()
     val context = LocalContext.current
 
@@ -182,7 +183,12 @@ fun InicioScreen(
                         )
                     }
                 },
-                actions = { TextButton(onClick = viewModel::cerrarSesion) { Text("Salir") } }
+                actions = {
+                    if (esAdmin) {
+                        TextButton(onClick = onIrAOperadores) { Text("Operadores") }
+                    }
+                    TextButton(onClick = viewModel::cerrarSesion) { Text("Salir") }
+                }
             )
         },
 
@@ -376,7 +382,7 @@ private fun BarraAccionesTurno(
         shadowElevation = 6.dp
     ) {
         if (esPantallaAncha()) {
-            // En horizontal: uno al lado del otro para ocupar menos altura
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
