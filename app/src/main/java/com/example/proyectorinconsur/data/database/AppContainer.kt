@@ -1,7 +1,7 @@
 package com.example.proyectorinconsur.data.database
 
 import android.content.Context
-import com.example.proyectorinconsur.data.entity.UserPreferences
+import com.example.proyectorinconsur.data.session.UserPreferences
 import com.example.proyectorinconsur.data.repository.RegistroRepository
 import com.example.proyectorinconsur.data.repository.TurnoRepository
 import com.example.proyectorinconsur.data.repository.UsuarioRepository

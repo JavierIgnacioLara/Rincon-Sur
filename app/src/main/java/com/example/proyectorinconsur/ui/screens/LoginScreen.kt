@@ -18,12 +18,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.proyectorinconsur.ui.components.CampoTexto
 import com.example.proyectorinconsur.ui.layouts.ContenedorAdaptable
 import com.example.proyectorinconsur.viewmodel.LoginViewModel
 import com.example.proyectorinconsur.ui.components.MensajeError
+
 
 @Composable
 fun LoginScreen(
@@ -136,36 +138,50 @@ fun LoginScreen(
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(1.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant)
-                    )
-                    Text(
-                        "  o  ",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(1.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant)
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onIrACrearCuenta,
-                    shape = RoundedCornerShape(14.dp),
+                Text(
+                    "Cuenta de prueba (administrador)\nCorreo: admin@rinconsur.cl\nClave: 1234",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp)
-                ) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Crear cuenta", style = MaterialTheme.typography.titleMedium)
+                        .padding(top = 8.dp)
+                )
+
+                // Solo se ofrece crear cuenta mientras no exista ningún usuario (primer arranque).
+                // Después, los usuarios los crea el administrador desde la pantalla Operadores.
+                if (estado.puedeCrearCuenta) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(MaterialTheme.colorScheme.outlineVariant)
+                        )
+                        Text(
+                            "  o  ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(MaterialTheme.colorScheme.outlineVariant)
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onIrACrearCuenta,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                    ) {
+                        Icon(Icons.Default.PersonAdd, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Crear cuenta", style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
         )

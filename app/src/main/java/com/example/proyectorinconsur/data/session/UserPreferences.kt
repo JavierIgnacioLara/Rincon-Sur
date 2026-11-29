@@ -1,4 +1,4 @@
-package com.example.proyectorinconsur.data.entity
+package com.example.proyectorinconsur.data.session
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit

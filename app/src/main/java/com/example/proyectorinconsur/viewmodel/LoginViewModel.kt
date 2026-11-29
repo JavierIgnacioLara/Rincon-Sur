@@ -22,6 +22,13 @@ class LoginViewModel(
     private val _estado = MutableStateFlow(LoginUIState())
     val estado: StateFlow<LoginUIState> = _estado
 
+    init {
+        viewModelScope.launch {
+            val hayUsuarios = repositorio.hayUsuarios()
+            _estado.update { it.copy(puedeCrearCuenta = !hayUsuarios) }
+        }
+    }
+
     fun onCorreoChange(valor: String) {
         _estado.update { it.copy(correo = valor, errores = it.errores.copy(correo = null), errorMsg = null) }
     }
@@ -53,7 +60,7 @@ class LoginViewModel(
             _estado.update { it.copy(isSubmitting = true, errorMsg = null) }
             when (val resultado = repositorio.iniciarSesion(s.correo, s.clave)) {
                 is ResultadoLogin.Exito -> {
-                    sesion.iniciar(resultado.usuario.id, s.recordar)
+                    sesion.iniciar(resultado.usuario.id, s.recordar, resultado.usuario.rol)
                     _estado.update { it.copy(isSubmitting = false, clave = "", inicioExitoso = true) }
                 }
                 ResultadoLogin.CredencialesInvalidas ->
