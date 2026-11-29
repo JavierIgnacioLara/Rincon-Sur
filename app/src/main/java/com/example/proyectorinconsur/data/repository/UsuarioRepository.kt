@@ -22,7 +22,7 @@ sealed class ResultadoLogin {
     data class Error(val mensaje: String) : ResultadoLogin()
 }
 
-/** Resultado genérico para las operaciones del administrador (editar / eliminar operadores). */
+
 sealed class ResultadoOperacion {
     data object Exito : ResultadoOperacion()
     data class Error(val mensaje: String) : ResultadoOperacion()
@@ -32,7 +32,7 @@ private fun UsuarioDto.toDomain() = Usuario(
     id = id, nombre = nombre, correo = correo, rol = rol, creadoEn = creadoEn
 )
 
-/** Saca el texto "mensaje" que manda el backend; si no hay, usa uno por defecto. */
+
 internal fun HttpException.mensajeDelServidor(porDefecto: String): String =
     try {
         Gson().fromJson(response()?.errorBody()?.string(), ErrorDto::class.java)?.mensaje
@@ -45,14 +45,9 @@ internal const val SIN_CONEXION = "No se pudo conectar con el servidor. Revisa q
 
 open class UsuarioRepository(private val api: ApiService) {
 
-    /**
-     * Si no hay conexión se asume que SÍ hay usuarios (lo más seguro: así no se ofrece crear
-     * una cuenta "primer usuario" por error cuando el servidor está apagado).
-     */
     open suspend fun hayUsuarios(): Boolean =
         try { api.listarUsuarios().isNotEmpty() } catch (e: Exception) { true }
 
-    /** El backend no tiene GET /usuarios/{id}; se busca en la lista. */
     open suspend fun buscarPorId(id: Long): Usuario? =
         try {
             api.listarUsuarios().firstOrNull { it.id == id }?.toDomain()
@@ -60,7 +55,6 @@ open class UsuarioRepository(private val api: ApiService) {
             null
         }
 
-    /** El backend decide el rol: el primer usuario es ADMIN, el resto OPERADOR. */
     open suspend fun registrar(nombre: String, correo: String, clave: String): ResultadoRegistro =
         crearConRol(nombre, correo, clave, null)
 
@@ -96,7 +90,6 @@ open class UsuarioRepository(private val api: ApiService) {
             ResultadoLogin.Error("No se pudo iniciar sesión. Inténtalo nuevamente.")
         }
 
-    // ---------- Administración de operadores (solo ADMIN en la UI) ----------
 
     open suspend fun listar(): List<Usuario> =
         try { api.listarUsuarios().map { it.toDomain() } } catch (e: Exception) { emptyList() }

@@ -8,6 +8,6 @@ data class LoginUIState (
     val isSubmitting: Boolean = false,
     val errorMsg: String? = null,
     val inicioExitoso: Boolean = false,
-    /** True solo cuando todavía no hay usuarios en el sistema (primer arranque). */
+
     val puedeCrearCuenta: Boolean = false
 )

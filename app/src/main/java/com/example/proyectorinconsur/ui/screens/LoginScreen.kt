@@ -148,8 +148,6 @@ fun LoginScreen(
                         .padding(top = 8.dp)
                 )
 
-                // Solo se ofrece crear cuenta mientras no exista ningún usuario (primer arranque).
-                // Después, los usuarios los crea el administrador desde la pantalla Operadores.
                 if (estado.puedeCrearCuenta) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(

@@ -8,11 +8,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    /**
-     * 10.0.2.2 es el "localhost" de tu PC visto desde el emulador de Android.
-     * Con un celular físico hay que usar la IP de la PC (ej: http://192.168.1.50:8080/api/v1/).
-     * Debe terminar en "/".
-     */
+
     const val BASE_URL = "http://10.0.2.2:8080/api/v1/"
 
     private val cliente: OkHttpClient by lazy {

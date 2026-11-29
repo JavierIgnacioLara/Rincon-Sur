@@ -14,7 +14,6 @@ class SessionManager(
     private val _usuarioId = MutableStateFlow<Long?>(null)
     val usuarioId: StateFlow<Long?> = _usuarioId
 
-    /** True solo si el usuario con sesión iniciada tiene rol ADMIN. Las pantallas lo usan para mostrar u ocultar opciones. */
     private val _esAdmin = MutableStateFlow(false)
     val esAdmin: StateFlow<Boolean> = _esAdmin
 

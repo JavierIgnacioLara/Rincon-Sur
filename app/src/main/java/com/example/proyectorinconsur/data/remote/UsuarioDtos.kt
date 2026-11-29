@@ -17,5 +17,4 @@ data class UsuarioDto(
     val creadoEn: Long
 )
 
-/** Forma del error que devuelve el backend: { "mensaje": "..." } */
 data class ErrorDto(val mensaje: String?)
