@@ -8,7 +8,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Rutas relativas a la base URL (ver RetrofitClient). */
+
 interface ApiService {
 
     // ---------- Auth y usuarios ----------
@@ -37,7 +37,6 @@ interface ApiService {
     @PUT("turnos/{id}/foto")
     suspend fun actualizarFoto(@Path("id") id: Long, @Body body: FotoRequestDto): TurnoDto
 
-    /** El backend responde 204 (sin cuerpo) si no hay turno activo: por eso devuelve null. */
     @GET("turnos/activo")
     suspend fun turnoActivo(@Query("usuarioId") usuarioId: Long): TurnoDto?
 

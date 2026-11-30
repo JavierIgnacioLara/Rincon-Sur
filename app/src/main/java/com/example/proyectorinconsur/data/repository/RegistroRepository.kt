@@ -86,7 +86,7 @@ open class RegistroRepository(private val api: ApiService) {
             ResultadoRegistroPersona.Error("No se pudo guardar el registro. Inténtalo nuevamente.")
         }
 
-    // ---------- Edición y borrado del historial (solo ADMIN en la UI) ----------
+
 
     open suspend fun editar(registro: Registro): ResultadoOperacion =
         try {

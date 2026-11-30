@@ -31,7 +31,7 @@ internal fun TurnoDto.toDomain() = Turno(
 
 open class TurnoRepository(private val api: ApiService) {
 
-    /** Sube cada vez que este repositorio modifica algo, para refrescar las pantallas. */
+
     private val cambios = MutableStateFlow(0)
     private fun refrescar() = cambios.update { it + 1 }
 
@@ -63,8 +63,7 @@ open class TurnoRepository(private val api: ApiService) {
 
     open suspend fun actualizarFoto(turnoId: Long, uri: String?): Boolean =
         try {
-            // El backend solo acepta una ruta no vacía; si la foto se quita (uri == null)
-            // no se envía nada y la foto anterior queda registrada en el servidor.
+
             if (uri != null) api.actualizarFoto(turnoId, FotoRequestDto(uri))
             refrescar()
             true

@@ -35,7 +35,6 @@ class HistorialViewModel(
             HistorialUIState(filtro.fecha.value, filtro.acceso.value)
         )
 
-    /** Solo el administrador ve los botones Editar / Eliminar. */
     val esAdmin: StateFlow<Boolean> = sesion.esAdmin
 
     private val _mensaje = MutableStateFlow<String?>(null)
