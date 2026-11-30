@@ -1,5 +1,6 @@
 package com.example.proyectorinconsur.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
@@ -18,11 +21,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.proyectorinconsur.model.ACCESOS
+import com.example.proyectorinconsur.ui.components.DialogoEditarRegistro
 import com.example.proyectorinconsur.ui.components.DialogoFecha
 import com.example.proyectorinconsur.model.GENEROS
 import com.example.proyectorinconsur.model.HistorialUIState
@@ -46,7 +51,45 @@ fun HistorialScreen(
     onSeleccionarPestana: (Screen) -> Unit
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val esAdmin by viewModel.esAdmin.collectAsStateWithLifecycle()
+    val mensaje by viewModel.mensaje.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var mostrarCalendario by rememberSaveable { mutableStateOf(false) }
+    var registroAEditar by remember { mutableStateOf<Registro?>(null) }
+    var registroAEliminar by remember { mutableStateOf<Registro?>(null) }
+
+    LaunchedEffect(mensaje) {
+        mensaje?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.consumirMensaje()
+        }
+    }
+
+    registroAEditar?.let { registro ->
+        DialogoEditarRegistro(
+            registro = registro,
+            onGuardar = {
+                viewModel.editar(it)
+                registroAEditar = null
+            },
+            onCancelar = { registroAEditar = null }
+        )
+    }
+
+    registroAEliminar?.let { registro ->
+        AlertDialog(
+            onDismissRequest = { registroAEliminar = null },
+            title = { Text("Eliminar registro") },
+            text = { Text("Se borrará este registro del historial. Esta acción no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.eliminar(registro.id)
+                    registroAEliminar = null
+                }) { Text("Eliminar") }
+            },
+            dismissButton = { TextButton(onClick = { registroAEliminar = null }) { Text("Cancelar") } }
+        )
+    }
 
     if (mostrarCalendario) {
         DialogoFecha(
@@ -93,7 +136,7 @@ fun HistorialScreen(
                         .fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    contenidoHistorial(estado)
+                    contenidoHistorial(estado, esAdmin, { registroAEditar = it }, { registroAEliminar = it })
                 }
             }
         } else {
@@ -106,13 +149,18 @@ fun HistorialScreen(
             ) {
                 item { SelectorFecha(formatFechaLarga(estado.fechaMillis)) { mostrarCalendario = true } }
                 item { FilaPestanas(estado.accesoSeleccionado, viewModel::seleccionarAcceso) }
-                contenidoHistorial(estado)
+                contenidoHistorial(estado, esAdmin, { registroAEditar = it }, { registroAEliminar = it })
             }
         }
     }
 }
 
-private fun LazyListScope.contenidoHistorial(estado: HistorialUIState) {
+private fun LazyListScope.contenidoHistorial(
+    estado: HistorialUIState,
+    esAdmin: Boolean,
+    onEditar: (Registro) -> Unit,
+    onEliminar: (Registro) -> Unit
+) {
     if (estado.accesoSeleccionado == 0) {
         item {
             Column {
@@ -145,7 +193,9 @@ private fun LazyListScope.contenidoHistorial(estado: HistorialUIState) {
         if (registros.isEmpty()) {
             item { EstadoVacio("No hay registros del Acceso ${estado.accesoSeleccionado} en esta fecha.") }
         } else {
-            items(registros, key = { it.id }) { registro -> FilaRegistro(registro) }
+            items(registros, key = { it.id }) { registro ->
+                FilaRegistro(registro, esAdmin, { onEditar(registro) }, { onEliminar(registro) })
+            }
         }
     }
 }
@@ -223,7 +273,7 @@ private fun Pestana(
 }
 
 @Composable
-private fun FilaRegistro(registro: Registro) {
+private fun FilaRegistro(registro: Registro, esAdmin: Boolean, onEditar: () -> Unit, onEliminar: () -> Unit) {
     val esCompra = registro.tipoRegistroId == TIPO_COMPRO
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -231,45 +281,65 @@ private fun FilaRegistro(registro: Registro) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.width(84.dp)) {
-                Text(formatHora(registro.fechaHora), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    formatFechaNumerica(registro.fechaHora),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "${GENEROS.etiquetaDe(registro.generoId)} · ${RANGOS_ETARIOS.etiquetaDe(registro.rangoEtarioId)}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    "Salió A${registro.accesoSalidaId}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                // Solo aparece si la persona fue con acompañantes
-                if (registro.acompAdultos > 0 || registro.acompNinos > 0) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.width(84.dp)) {
+                    Text(formatHora(registro.fechaHora), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(
-                        "Acompañantes: ${registro.acompAdultos} adulto(s) · ${registro.acompNinos} niño(s)",
+                        formatFechaNumerica(registro.fechaHora),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "${GENEROS.etiquetaDe(registro.generoId)} · ${RANGOS_ETARIOS.etiquetaDe(registro.rangoEtarioId)}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        "Salió A${registro.accesoSalidaId}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    // Solo aparece si la persona fue con acompañantes
+                    if (registro.acompAdultos > 0 || registro.acompNinos > 0) {
+                        Text(
+                            "Acompañantes: ${registro.acompAdultos} adulto(s) · ${registro.acompNinos} niño(s)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (esCompra) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        if (esCompra) "Compró" else "Transitó",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (esCompra) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
             }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (esCompra) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    if (esCompra) "Compró" else "Transitó",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (esCompra) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
+
+            if (esAdmin) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onEditar) {
+                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Editar")
+                    }
+                    TextButton(
+                        onClick = onEliminar,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Eliminar")
+                    }
+                }
             }
         }
     }
@@ -294,5 +364,3 @@ private fun EstadoVacio(texto: String) {
         }
     }
 }
-
-

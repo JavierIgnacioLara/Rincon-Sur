@@ -1,5 +1,6 @@
 package com.example.proyectorinconsur.data.database
 
+import com.example.proyectorinconsur.data.remote.RetrofitClient
 import android.content.Context
 import com.example.proyectorinconsur.data.session.UserPreferences
 import com.example.proyectorinconsur.data.repository.RegistroRepository
@@ -14,12 +15,12 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 
 class AppContainer private constructor(context: Context) {
-    private val db = AppDatabase.obtener(context)
+
     private val preferencias = UserPreferences(context.applicationContext)
 
-    val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    val turnoRepository = TurnoRepository(db.turnoDao())
-    val registroRepository = RegistroRepository(db.registroDao(), db.turnoDao())
+    val usuarioRepository = UsuarioRepository(RetrofitClient.api)
+    val turnoRepository = TurnoRepository(RetrofitClient.api)
+    val registroRepository = RegistroRepository(RetrofitClient.api)
     val sesion = SessionManager(preferencias, usuarioRepository)
     val filtroHistorial = FiltroHistorial()
 
