@@ -32,4 +32,4 @@ val TIPOS_REGISTRO = listOf(
     Opcion(TIPO_COMPRO, "Compró", "realizó compra")
 )
 
-fun List<Opcion>.etiquetaDe(id: Int): String = firstOrNull { it.id == id }?.etiqueta ?: "—"
+fun List<Opcion>.etiquetaDe(id: Int): String = firstOrNull { it.id == id }?.etiqueta ?: "-"
