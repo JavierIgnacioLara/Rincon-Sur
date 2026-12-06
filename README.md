@@ -44,7 +44,6 @@ Con un celular físico hay que cambiar `BASE_URL` en `RetrofitClient.kt` por la 
 
 | Rol | Correo               | Clave  |
 |---|----------------------|--------|
-|admin| admin@rinconsur.cl   | 1234   |
 | Administrador | admin@rinconsur.cl   | 1234   |
 | Operador | javiera@rinconsur.cl | 123456 |
 
