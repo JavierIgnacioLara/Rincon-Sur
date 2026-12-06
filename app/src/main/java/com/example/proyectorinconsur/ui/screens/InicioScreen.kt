@@ -120,7 +120,7 @@ fun InicioScreen(
             abrirCamara()
         } else {
             permisoCamaraDenegado = true
-            // Si el permiso ni siquiera está declarado, Android no muestra ningún diálogo
+
             if (!permisoCamaraDeclarado(context)) {
                 viewModel.mostrarError("Falta declarar el permiso CAMERA en AndroidManifest.xml. Agrégalo y vuelve a instalar la app.")
             }

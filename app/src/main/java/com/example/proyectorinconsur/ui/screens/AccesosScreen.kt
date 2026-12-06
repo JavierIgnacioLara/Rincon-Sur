@@ -68,7 +68,6 @@ fun AccesosScreen(
                     CajaInformativa("No hay un turno activo. Inicia un turno para ver las estadísticas en tiempo real.")
                 }
 
-                // Las cuatro tarjetas de acceso, de a dos por fila
                 ACCESOS.chunked(2).forEach { fila ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         fila.forEach { acceso ->

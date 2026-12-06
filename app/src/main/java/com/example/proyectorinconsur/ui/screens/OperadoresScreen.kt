@@ -187,7 +187,7 @@ private fun FilaUsuario(
             IconButton(onClick = onEditar) {
                 Icon(Icons.Default.Edit, contentDescription = "Editar")
             }
-            // El administrador conectado no puede borrarse a sí mismo
+
             if (!esActual) {
                 IconButton(onClick = onEliminar) {
                     Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.error)
@@ -214,7 +214,7 @@ private fun DialogoUsuario(
     val errorNombre = if (nombre.isBlank()) "El nombre es obligatorio" else null
     val errorCorreo = validateEmail(correo)
     val errorClave = when {
-        editando && clave.isEmpty() -> null // al editar, vacío = conservar la clave actual
+        editando && clave.isEmpty() -> null
         clave.length < 4 -> "La clave debe tener al menos 4 caracteres"
         else -> null
     }

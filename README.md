@@ -1,56 +1,82 @@
 # Rincón Sur – Control de flujo de personas
 
-App Android (Kotlin, Jetpack Compose, Material 3, MVVM) para registrar el flujo
-de personas por los accesos de una tienda. Los datos se guardan en un backend
-propio (Spring Boot + MySQL) y la app los consume con Retrofit.
+Aplicación Android para registrar el flujo de personas que entran a la tienda por sus distintos accesos. Los datos se guardan en un backend propio y la app los consume con Retrofit.
 
-**Integrantes:** Javier Lara y Javiera Rebolledo (Duoc UC, DSY1105)
+Proyecto del ramo DSY1105 Desarrollo de Aplicaciones Móviles, Duoc UC.
+
+**Integrantes:** Javier Lara y Javiera Rebolledo
 
 ## Tecnologías
-- App: Kotlin, Jetpack Compose, Material 3, MVVM, Retrofit 2.11, Gson, OkHttp
-- Backend: Spring Boot, JPA, MySQL, BCrypt
-- Pruebas: Kotest, MockK, coroutines-test
 
-## Cómo ejecutar
+- **App:** Kotlin, Jetpack Compose, Material 3, arquitectura MVVM
+- **Conexión al backend:** Retrofit, Gson, OkHttp
+- **Cámara:** CameraX
+- **Backend:** Spring Boot, JPA, MySQL
+- **Pruebas unitarias:** Kotest, MockK, kotlinx-coroutines-test
 
-### 1. Base de datos
-1. Abrir Laragon e iniciar MySQL.
-2. Crear la base `rinconsur_db` (si no existe).
+## Estructura de la app
 
-### 2. Backend
-1. Abrir la carpeta `backend/`.
-2. Revisar `src/main/resources/application.properties` ([usuario] y [clave] de MySQL).
-3. Ejecutar: `./mvnw spring-boot:run`
-4. El servidor queda en `http://localhost:8080/api/v1/`.
+```
+app/src/main/java/com/example/proyectorinconsur/
+├── data/        remote (ApiService, RetrofitClient), repository, session
+├── model/       modelos de dominio
+├── viewmodel/   ViewModels y estados de UI
+└── ui/          pantallas, componentes, navegación y tema
+```
 
-### 3. App Android
-1. Abrir el proyecto en Android Studio y sincronizar Gradle.
-2. Iniciar un emulador (la app usa `http://10.0.2.2:8080/api/v1/`, el localhost del PC).
-3. Ejecutar la app (Run).
-4. Con un celular físico, cambiar `BASE_URL` en `RetrofitClient.kt` por la IP del PC.
+## Cómo ejecutarlo
 
-## Credenciales de prueba
+### Backend
+1. Iniciar MySQL (Laragon) y crear la base `rinconsur_db`.
+2. Abrir el proyecto del backend y revisar `application.properties` (usuario y clave de MySQL).
+3. Ejecutar `./mvnw spring-boot:run`. El servidor queda en `http://localhost:8080/api/v1/`.
+
+El backend se entrega en un archivo comprimido aparte.
+
+### App
+1. Abrir este proyecto en Android Studio y sincronizar Gradle.
+2. Iniciar un emulador. La app usa `http://10.0.2.2:8080/api/v1/`, que es el `localhost` del computador.
+3. Ejecutar la app.
+
+Con un celular físico hay que cambiar `BASE_URL` en `RetrofitClient.kt` por la IP del computador.
+
+## Usuarios de prueba
+
 | Rol | Correo | Clave |
 |---|---|---|
-| Administrador | [correo] | [clave] |
-| Operador | [correo] | [clave] |
+| Administrador | (completar) | (completar) |
+| Operador | (completar) | (completar) |
 
-El primer usuario que se crea en un sistema vacío es administrador.
+El primer usuario que se crea en un sistema vacío queda como administrador.
 
 ## Roles
-- **Administrador:** gestiona operadores (crear, editar, eliminar) y edita o elimina registros del historial.
-- **Operador:** abre y cierra turno y registra personas.
 
-## Endpoints principales (`/api/v1/`)
-`auth/login`, `usuarios`, `turnos`, `registros` (GET, POST, PUT, DELETE según el caso).
-Colección de Postman incluida en `postman/`.
+- **Administrador:** crea, edita y elimina operadores, y edita o elimina registros del historial.
+- **Operador:** abre y cierra su turno y registra personas por acceso.
+
+## Endpoints (`/api/v1/`)
+
+| Recurso | Métodos |
+|---|---|
+| `auth/login` | POST |
+| `usuarios` | GET, POST, PUT, DELETE |
+| `turnos` | GET, POST, PUT |
+| `registros` | GET, POST, PUT, DELETE |
 
 ## Pruebas unitarias
-`app/src/test/...`: `LoginViewModelTest` (Javier) y `TurnoRepositoryTest` (Javiera).
-Ejecutar con clic derecho sobre la clase > Run, o `./gradlew testDebugUnitTest`.
+
+Hay una prueba por integrante en `app/src/test/`:
+
+- `LoginViewModelTest` (Javier)
+- `TurnoRepositoryTest` (Javiera)
+
+Se ejecutan con clic derecho sobre la clase > Run, o con `./gradlew testDebugUnitTest`.
 
 ## APK
-`app-debug.apk` firmado con `FirmaDeveloper.jks` (entregados por separado).
+
+`app-debug.apk`, firmado con `FirmaDeveloper.jks`. Ambos se entregan por separado.
 
 ## Limitaciones
-Sin JWT: el rol se controla en la interfaz. HTTP solo para desarrollo.
+
+- No usa JWT: el rol se controla solo desde la interfaz.
+- La comunicación es por HTTP, solo para desarrollo.

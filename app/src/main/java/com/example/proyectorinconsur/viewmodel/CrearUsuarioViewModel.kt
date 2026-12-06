@@ -58,14 +58,14 @@ class CrearUsuarioViewModel(
     }
 
     fun crearCuenta() {
-        if (_estado.value.isSubmitting) return      // evita doble pulsación
+        if (_estado.value.isSubmitting) return
         if (!validarFormulario()) return
         val s = _estado.value
 
         viewModelScope.launch {
             _estado.update { it.copy(isSubmitting = true, errorMsg = null) }
             when (val resultado = repositorio.registrar(s.nombre, s.correo, s.clave)) {
-                // Los campos se limpian SOLO después de guardar con éxito
+
                 is ResultadoRegistro.Exito -> _estado.update { UsuarioUIState(cuentaCreada = true) }
                 ResultadoRegistro.CorreoDuplicado -> _estado.update {
                     it.copy(

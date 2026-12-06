@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import com.example.proyectorinconsur.model.Opcion
 import com.example.proyectorinconsur.model.TIPO_COMPRO
 
-// ---- Íconos de cada opción (si alguno no existe en tu versión, cámbialo aquí) ----
 fun iconoAcceso(@Suppress("UNUSED_PARAMETER") opcion: Opcion): ImageVector = Icons.Default.MeetingRoom
 fun iconoGenero(@Suppress("UNUSED_PARAMETER") opcion: Opcion): ImageVector = Icons.Default.Person
 fun iconoRango(opcion: Opcion): ImageVector = when (opcion.id) {

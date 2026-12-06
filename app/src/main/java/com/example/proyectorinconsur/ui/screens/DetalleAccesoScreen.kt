@@ -78,7 +78,7 @@ fun DetalleAccesoScreen(
 
                 OutlinedButton(
                     onClick = {
-                        viewModel.prepararHistorial()    // deja el historial filtrado por este acceso
+                        viewModel.prepararHistorial()
                         onVerHistorial()
                     },
                     shape = RoundedCornerShape(14.dp),

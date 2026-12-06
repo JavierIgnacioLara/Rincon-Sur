@@ -301,7 +301,7 @@ private fun FilaRegistro(registro: Registro, esAdmin: Boolean, onEditar: () -> U
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    // Solo aparece si la persona fue con acompañantes
+
                     if (registro.acompAdultos > 0 || registro.acompNinos > 0) {
                         Text(
                             "Acompañantes: ${registro.acompAdultos} adulto(s) · ${registro.acompNinos} niño(s)",

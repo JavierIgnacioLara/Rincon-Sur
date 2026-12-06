@@ -31,7 +31,7 @@ import com.example.proyectorinconsur.model.RANGOS_ETARIOS
 import com.example.proyectorinconsur.model.Registro
 import com.example.proyectorinconsur.model.TIPOS_REGISTRO
 
-/** Diálogo para que el administrador corrija un registro del historial. */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DialogoEditarRegistro(
