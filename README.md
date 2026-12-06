@@ -42,10 +42,11 @@ Con un celular físico hay que cambiar `BASE_URL` en `RetrofitClient.kt` por la 
 
 ## Usuarios de prueba
 
-| Rol | Correo | Clave |
-|admin|admin@rinconsur.cl|1234|
-| Administrador | (completar) | (completar) |
-| Operador | (completar) | (completar) |
+| Rol | Correo               | Clave  |
+|---|----------------------|--------|
+|admin| admin@rinconsur.cl   | 1234   |
+| Administrador | admin@rinconsur.cl   | 1234   |
+| Operador | javiera@rinconsur.cl | 123456 |
 
 El primer usuario que se crea en un sistema vacío queda como administrador.
 
